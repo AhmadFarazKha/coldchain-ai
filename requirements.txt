@@ -1,0 +1,4 @@
+# ColdChain AI core: NO dependencies - pure Python 3.10+ standard library.
+# Optional, only for regenerating demo charts/video:
+# Pillow>=10   (charts + video frames)
+# ffmpeg       (system binary, video encoding)

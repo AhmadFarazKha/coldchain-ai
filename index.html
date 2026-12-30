@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColdChain AI — vaccine cold-chain guardian (synthetic demo)</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:linear-gradient(135deg,#0a3c50,#0d6e8c 55%,#12a594);color:#123;min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 48px}
+  header{color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:2.4rem} .sub{opacity:.92;margin-top:6px}
+  select{font-size:1rem;padding:10px 14px;border-radius:10px;border:none}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:26px 0}
+  .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+  .num{font-size:2.2rem;font-weight:800;color:#0a6e8c}
+  .lbl{color:#456;margin-top:4px}
+  .wide{grid-column:1/-1} img{width:100%;border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:.95rem}
+  th,td{padding:9px 8px;border-bottom:1px solid #e3edf2;text-align:start}
+  .badge{padding:3px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:.8rem}
+  .excursion{background:#e74c3c}.drift{background:#f39c12}.door_open{background:#3498db}
+  .sensor_fault{background:#9b59b6}.normal{background:#2ecc71}
+  footer{color:#dff3ff;margin-top:22px}
+  [dir="rtl"] body{text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 data-i18n="title"></h1><div class="sub" data-i18n="subtitle"></div></div>
+    <label><span data-i18n="language"></span>
+      <select id="lang">
+        <option value="en">English</option><option value="ur">اردو</option>
+        <option value="ar">العربية</option><option value="zh">中文</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="num">8</div><div class="lbl" data-i18n="boxes"></div></div>
+    <div class="card"><div class="num">5,070</div><div class="lbl" data-i18n="doses"></div></div>
+    <div class="card"><div class="num">6</div><div class="lbl" data-i18n="alerts"></div></div>
+    <div class="card"><div class="num">4,530</div><div class="lbl" data-i18n="atRisk"></div></div>
+    <div class="card"><div class="num">3</div><div class="lbl" data-i18n="transfers"></div></div>
+    <div class="card"><div class="num">40</div><div class="lbl" data-i18n="tests"></div></div>
+
+    <div class="card wide"><h2 data-i18n="triage"></h2>
+      <table><thead><tr>
+        <th data-i18n="colBox"></th><th data-i18n="colKind"></th>
+        <th data-i18n="colRisk"></th><th data-i18n="colAction"></th>
+      </tr></thead><tbody id="rows"></tbody></table>
+    </div>
+
+    <div class="card wide"><h2 data-i18n="traces"></h2>
+      <img src="outputs/temperature_traces.png" alt="Temperature traces (synthetic)">
+    </div>
+    <div class="card wide"><h2 data-i18n="riskChart"></h2>
+      <img src="outputs/risk_scores.png" alt="Risk scores (synthetic)">
+    </div>
+  </div>
+  <footer><span data-i18n="synthetic"></span><br>
+    <span data-i18n="author"></span> ·
+    <a style="color:#ffe9a8" href="https://github.com/AhmadFarazKha/coldchain-ai">github.com/AhmadFarazKha/coldchain-ai</a>
+  </footer>
+</div>
+<script>
+const I18N = {
+ en:{dir:"ltr",title:"ColdChain AI",subtitle:"Vaccine & medicine cold-chain guardian — anomaly discrimination, safe-time ETA, doses-ranked triage",
+  language:"Language",boxes:"boxes monitored",doses:"total doses",alerts:"alerts raised",atRisk:"doses at risk",
+  transfers:"transfers recommended",tests:"automated tests passing",triage:"Alert triage (ranked by doses at risk)",
+  colBox:"Box",colKind:"Finding",colRisk:"Risk",colAction:"Action / transfer",traces:"Temperature traces",
+  riskChart:"Spoilage-risk scores",synthetic:"All demo data is SYNTHETIC (seeded simulation) — not real clinic data.",
+  author:"Built by Ahmad Faraz Khan",abstain:"abstain"},
+ ur:{dir:"rtl",title:"کولڈ چین اے آئی",subtitle:"ویکسین اور ادویات کی کولڈ چین کا نگران — خرابی کی درست شناخت، محفوظ وقت کا اندازہ، خوراکوں کے حساب سے ترجیح",
+  language:"زبان",boxes:"نگرانی شدہ بکس",doses:"کل خوراکیں",alerts:"انتباہات",atRisk:"خطرے میں خوراکیں",
+  transfers:"منتقلی کی سفارشات",tests:"کامیاب خودکار ٹیسٹ",triage:"انتباہی ترجیح (خطرے میں خوراکوں کے مطابق)",
+  colBox:"بکس",colKind:"نتیجہ",colRisk:"خطرہ",colAction:"کارروائی / منتقلی",traces:"درجہ حرارت کا گراف",
+  riskChart:"خرابی کے خطرے کا اسکور",synthetic:"تمام ڈیمو ڈیٹا مصنوعی ہے (نقلی تخلیق) — حقیقی کلینک کا ڈیٹا نہیں۔",
+  author:"تیار کردہ: احمد فراز خان",abstain:"رائے سے گریز"},
+ ar:{dir:"rtl",title:"كولد تشين للذكاء الاصطناعي",subtitle:"حارس سلسلة تبريد اللقاحات والأدوية — تمييز الأعطال، تقدير الوقت الآمن، فرز حسب الجرعات",
+  language:"اللغة",boxes:"صناديق تحت المراقبة",doses:"إجمالي الجرعات",alerts:"تنبيهات",atRisk:"جرعات في خطر",
+  transfers:"عمليات نقل موصى بها",tests:"اختبارات آلية ناجحة",triage:"فرز التنبيهات (حسب الجرعات في خطر)",
+  colBox:"الصندوق",colKind:"النتيجة",colRisk:"الخطر",colAction:"الإجراء / النقل",traces:"منحنيات درجة الحرارة",
+  riskChart:"درجات خطر التلف",synthetic:"جميع بيانات العرض اصطناعية (محاكاة) — ليست بيانات عيادة حقيقية.",
+  author:"من إعداد أحمد فراز خان",abstain:"امتناع"},
+ zh:{dir:"ltr",title:"ColdChain AI 冷链智能守护",subtitle:"疫苗与药品冷链守护者——异常判别、安全时间估计、按剂量排序的处置",
+  language:"语言",boxes:"监测箱数",doses:"总剂量",alerts:"告警数",atRisk:"风险剂量",
+  transfers:"建议转移数",tests:"通过的自动化测试",triage:"告警处置排序（按风险剂量）",
+  colBox:"箱号",colKind:"判定",colRisk:"风险",colAction:"处置 / 转移",traces:"温度曲线",
+  riskChart:"变质风险评分",synthetic:"所有演示数据均为合成数据（种子模拟）——非真实诊所数据。",
+  author:"作者：Ahmad Faraz Khan",abstain:"弃权"}
+};
+const ROWS = [
+ ["BOX-02 · Polio vaccine · 1500","excursion","59.4 high","→ FR-F (4.82 km)"],
+ ["BOX-08 · Pentavalent · 950","excursion","21.4 watch","→ FR-C (7.97 km)"],
+ ["BOX-05 · Tetanus · 640","sensor_fault","ABSTAIN","Quarantine + inspect sensor"],
+ ["BOX-06 · Hepatitis B · 380","sensor_fault","ABSTAIN","Quarantine + inspect sensor"],
+ ["BOX-03 · Insulin · 260","drift","28.0 watch","→ FR-D (3.16 km), ~17 min safe"],
+ ["BOX-04 · Measles · 800","door_open","17.2 low","Check door seal; log event"]
+];
+function apply(lang){
+  const t = I18N[lang] || I18N.en;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = t.dir;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t[el.dataset.i18n]);
+  document.getElementById("rows").innerHTML = ROWS.map(r =>
+    `<tr><td>${r[0]}</td><td><span class="badge ${r[1]}">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+  localStorage.setItem("coldchain-lang", lang);
+  document.getElementById("lang").value = lang;
+}
+document.getElementById("lang").addEventListener("change", e => apply(e.target.value));
+apply(localStorage.getItem("coldchain-lang") || "en");
+</script>
+</body>
+</html>

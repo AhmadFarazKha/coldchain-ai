@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coldchain-ai"
+version = "1.0.0"
+description = "Vaccine/medicine cold-chain guardian: anomaly discrimination, remaining safe-time estimate, spoilage-risk scoring and doses-ranked alert triage. Offline, pure Python stdlib, synthetic demo data."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmad Faraz Khan" }]
+keywords = ["cold-chain", "vaccine", "iot", "anomaly-detection", "public-health", "ai"]
+
+[tool.setuptools]
+packages = ["coldchain"]
